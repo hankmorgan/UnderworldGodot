@@ -191,7 +191,7 @@ namespace Underworld
         static void GoToJail()
         {
             Teleportation.CodeToRunOnTeleport = null;
-            play_hp = max_hp;
+            play_hp = STR;//uw2 WORLDEV.C:2289
             ChangeExperience(-Exp / 9);//loss of exp
             //PlayerInDeathMode = false;
             playerdat.playerObject.npc_animation = 1;
@@ -203,7 +203,7 @@ namespace Underworld
             var newtime = (ClockValue / 0x3C00) % 20;
             newtime = Math.Abs(0x28 - newtime);
             newtime = newtime * 0x3C;
-            newtime = newtime - Rng.r.Next(0x5A) + 0x3C;            
+            newtime = newtime - (Rng.r.Next(0x5A) + 0x3C);//uw2 WORLDEV.C:2295
             AdvanceTime(newtime);
             
             CallBacks.RunCodeOnRace(npc.set_attitude_by_array, 0x1C, new int[] { 2 }, true);
