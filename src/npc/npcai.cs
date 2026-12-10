@@ -605,8 +605,8 @@ namespace Underworld
                 {
                     //seg007_17A2_29B8:
                     if (critter.IsAlly != 0)
-                    {
-                        goto seg007_17A2_2AEA;
+                    {//allies always test whether to join (uw1 AI.C:1228, uw2 AI.C:1219)
+                        goto Seg007_17A2_2A0D;
                     }
                     if (critter.index == playerdat.LastDamagedNPCIndex)
                     {
@@ -635,7 +635,7 @@ namespace Underworld
 
                 Seg007_17A2_2A0D:
 
-                    if (playerdat.LastDamagedNPCTime + 512 >= playerdat.ClockValue)
+                    if (playerdat.LastDamagedNPCTime + 512 > playerdat.ClockValue)//uw1 AI.C:1229, uw2 AI.C:1220
                     {
                         //seg007_17A2_2A0D:
                         //do detection
