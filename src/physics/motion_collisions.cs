@@ -794,7 +794,7 @@ namespace Underworld
                     var di = var11_maybeX + (var12_maybeY << 6);
                     var tilePtr = (int)(tile_var4.Ptr + (di << 2));
                     var tileAtPTR = UWTileMap.GetTileByPTR(tilePtr);
-                    int next = tileAtPTR.indexObjectList;
+                    int next = tileAtPTR == null ? 0 : tileAtPTR.indexObjectList;
                     //seg028_2941_E36:
                     //loop the object list on the tile.
                     //var indexByte = tileAtPTR.indexObjectList;
