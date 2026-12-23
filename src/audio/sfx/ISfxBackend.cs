@@ -7,6 +7,8 @@ namespace Underworld.Sfx;
 /// </summary>
 public interface ISfxBackend
 {
-    void Play(SoundEntry entry, byte pan, byte velocityOffset);
+    void Play(SoundEntry entry, byte pan, byte velocityOffset, int handle);
+
+    void Stop(int handle);
     void Dispose();
 }

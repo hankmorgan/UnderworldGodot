@@ -102,16 +102,36 @@ public static class SoundEffects
     /// with a one-line warning. Pan is a standard MIDI 0..0x7F (OPL backend
     /// ignores it; future MT-32 backend honours it).
     /// </summary>
-    public static void Play(int soundId, byte pan = 0x40, byte velocityOffset = 0)
+    public static int Play(int soundId, byte pan = 0x40, byte velocityOffset = 0)
     {
-        if (_backend == null) return;
+        if (_backend == null) return NoEffect;
         if ((uint)soundId >= (uint)SoundDat.Length)
         {
             GD.PushWarning($"SoundEffects.Play: id {soundId} out of range (have {SoundDat.Length} entries)");
-            return;
+            return NoEffect;
         }
-        _backend.Play(SoundDat[soundId], pan, velocityOffset);
+        int handle = NextHandle();
+        _backend.Play(SoundDat[soundId], pan, velocityOffset, handle);
+        return handle;
     }
+
+    public static void Stop(int handle)
+    {
+        if (handle == NoEffect) return;
+        _backend?.Stop(handle);
+    }
+
+    public const int NoEffect = 0xFF;
+
+    internal static int NextHandle()
+    {
+        int handle = _nextHandle;
+        _nextHandle = handle == int.MaxValue ? FirstHandle : handle + 1;
+        return handle;
+    }
+
+    private const int FirstHandle = 0x100;
+    private static int _nextHandle = FirstHandle;
 
     /// <summary>Tear-down for orderly shutdown. Does not destroy the
     /// <see cref="SfxStreamPlayer"/> node — that is managed by the scene tree.</summary>
