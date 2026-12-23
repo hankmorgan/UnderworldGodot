@@ -48,7 +48,7 @@ namespace Underworld
             var si = 0;
             while (si < 7)
             {
-                if (playerdat.GetGameVariable(100 + si) == owner)
+                if (QbertSeq(si) == owner)
                 {
                     //do hacktrap
                     var ax = 6 - si;
@@ -79,17 +79,28 @@ namespace Underworld
 
 
 
+        // The sequence uses signed words. Empty slots contain 0xFFFF.
+        static int QbertSeq(int i)
+        {
+            return (short)playerdat.GetAt16(0xFA + (100 + i) * 2);
+        }
+
+        static void SetQbertSeq(int i, int value)
+        {
+            playerdat.SetAt16(0xFA + (100 + i) * 2, value & 0xFFFF);
+        }
+
         /// <summary>
         /// Sets game variables at first run of trap execution
         /// </summary>
         private static void InitialiseQbert()
         {
-            if (playerdat.GetGameVariable(100) != 6)
+            if (QbertSeq(0) != 6)
             {
-                playerdat.SetGameVariable(100, 6);
+                SetQbertSeq(0, 6);
                 for (int i = 1; i < 7; i++)
                 {
-                    playerdat.SetGameVariable(100 + i, 0xFF);
+                    SetQbertSeq(i, -1);
                 }
             }
         }
@@ -97,7 +108,7 @@ namespace Underworld
         private static void StepOnPyramidTile()
         {
             bool ShowMoongate;
-            var var4_puzzleactive = playerdat.GetGameVariable(114);
+            var var4_puzzleactive = playerdat.GetGameVariable(107);
             int var8 = 0;
             var currentTile = UWTileMap.current_tilemap.Tiles[playerdat.playerObject.tileX, playerdat.playerObject.tileY];
             if (currentTile.Ptr == 0x33C4)//should be tile 49,51 -> pyramid top
@@ -118,13 +129,13 @@ namespace Underworld
                             var di = 0;
                             while (di < 7)
                             {
-                                if (playerdat.GetGameVariable(100 + di) == 0xFF)
+                                if (QbertSeq(di) == -1)
                                 {
                                     break;
                                 }
                                 else
                                 {
-                                    if (playerdat.GetGameVariable(100 + di) == tmapObject.owner)
+                                    if (QbertSeq(di) == tmapObject.owner)
                                     {
                                         Debug.Print($"Changing owner of {tmapObject.a_name} on tile {si},{4} to 5, Previous value was {tmapObject.owner}");
                                         tmapObject.owner = 5;//changes texture
@@ -140,29 +151,28 @@ namespace Underworld
             }
 
             //not tile 49,51 or after handling tile 49,51
-            if (currentTile.Ptr / 4 != playerdat.GetGameVariable(0x1D1))
+            if (currentTile.Ptr / 4 != playerdat.GetAt16(0xFA + 108 * 2))
             {
                 //a new tile has been stood on
-                playerdat.SetGameVariable(0x1D1, (int)(currentTile.Ptr / 4));
+                playerdat.SetAt16(0xFA + 108 * 2, (int)(currentTile.Ptr / 4));
                 var var6 = 0xFF;
                 var di = currentTile.floorTexture;
                 var si = 0;
             ovr110_4132:
                 //var TargetTexture = 0xFF;
-                if ((playerdat.GetGameVariable(100 + si) == di) || (playerdat.GetGameVariable(100 + si) == 0xFF))
+                if ((QbertSeq(si) == di) || (QbertSeq(si) == -1))
                 {
-                    if (playerdat.GetGameVariable(100 + si) == di)
+                    if (QbertSeq(si) == di)
                     {
                         //ovr110_415D
                         si++;
-                        if (playerdat.GetGameVariable(100 + si) == 0xFF)
+                        if (QbertSeq(si) == -1)
                         {
                             si = 0;
                         }
                         TileInfo.ChangeTile(
                             StartTileX: currentTile.tileX, StartTileY: currentTile.tileY,
-                            newFloorTexture: (playerdat.GetGameVariable(100 + si) & 0xF));
-                        // currentTile.floorTexture = (short)(playerdat.GetGameVariable(100 + si) & 0xF); Teleportation.DoRedraw = true; currentTile.Redraw = true;
+                            newFloorTexture: (QbertSeq(si) & 0xF));
                         di = 0;
 
                     ovr110_41D6:
@@ -205,6 +215,7 @@ namespace Underworld
 
                         if (ShowMoongate)
                         {
+                            playerdat.SetGameVariable(107, 0);
                             di = 0;
                             while (di < 6)
                             {
@@ -245,7 +256,7 @@ namespace Underworld
                                 obj_teleport_973.quality = 4;
                                 obj_teleport_973.owner = (short)(4 + (var6 * 6));
 
-                                if (var6 == playerdat.GetGameVariable(108))
+                                if (var6 == QbertSeq(4))
                                 {
                                     obj_666_moongate.invis = 0;
                                     objectInstance.RedrawFull(obj_666_moongate);
@@ -265,16 +276,12 @@ namespace Underworld
                             obj_974_moongate.link = (short)newlink;
                             obj_974_moongate.invis = 0;
                             objectInstance.RedrawFull(obj_974_moongate);
-
-                            if (var4_puzzleactive == 0)
-                            {
-                                HideMoonGateAndTrigger();
-                            }
                         }
                         else
-                        {//hidemoongate
+                        {
                             if (var4_puzzleactive == 0)
                             {
+                                playerdat.SetGameVariable(107, 1);
                                 HideMoonGateAndTrigger();
                             }
                         }
@@ -283,12 +290,11 @@ namespace Underworld
                     else
                     {
                         //ovr110_43B4
-                        if (playerdat.GetGameVariable(100) > 0 && playerdat.GetGameVariable(100) < 10)
+                        if (QbertSeq(0) > 0 && QbertSeq(0) < 10)
                         {//sets floor to default colour
                             TileInfo.ChangeTile(
                                 StartTileX: currentTile.tileX, StartTileY: currentTile.tileY,
-                                newFloorTexture: (playerdat.GetGameVariable(100) & 0xF));
-                            //currentTile.floorTexture = (short)(playerdat.GetGameVariable(100) & 0xF); Teleportation.DoRedraw = true; currentTile.Redraw = true;
+                                newFloorTexture: (QbertSeq(0) & 0xF));
                         }
                     }
                 }
@@ -317,17 +323,13 @@ namespace Underworld
             var si = 0;
             while (si <= 4)
             {
-                var gamevarvalue = playerdat.GetGameVariable(100 + si);
-                if (gamevarvalue == 0xFF)
+                var gamevarvalue = QbertSeq(si);
+                if (gamevarvalue == -1)
                 {//freeslot
-                    playerdat.SetGameVariable(
-                        variableno: 100 + si,
-                        value: owner);
+                    SetQbertSeq(si, owner);
                     if (si == 4)
                     {//final colour
-                        playerdat.SetGameVariable(
-                        variableno: 100 + si + 1,
-                        value: 5);
+                        SetQbertSeq(si + 1, 5);
                     }
 
                     TeleportToTopOfPyramid();
