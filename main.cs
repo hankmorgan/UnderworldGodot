@@ -95,6 +95,11 @@ public partial class main : Node3D
 	static uint LastGlobalPitTimer = 0;
 	static byte EasyMoveFrameIncrement = 0;
 
+	static uint StepMoveStart = 0;
+	static uint StepKeyTime = 0;
+	static int StepArrowButtons = 0;
+	static Vector2 StepArrowMousePosition;
+
 	public static byte ThisFrameDelta = 0;
 	static byte PreviousFrameDelta = 0;
 
@@ -507,6 +512,11 @@ public partial class main : Node3D
 
 		//UGH
 
+		if ((uimanager.InGame) && (!uimanager.blockinput))
+		{
+			ProcessStepMoveInputs();
+		}
+
 		testclock += delta;
 
 		if ((uimanager.InGame) && (testclock >= 0.097659) && (!uimanager.blockinput))
@@ -593,6 +603,58 @@ public partial class main : Node3D
 		}
 	}
 
+	public static void PlayerSimpleMove(int dir)
+	{
+		StepMoveStart = GlobalPITTimer;
+		if (motion.SimpleFizix(dir))
+		{
+			EasyMoveFrameIncrement += 4;
+			motion.playerMotionParams.momentum_14 = 0;
+			AnimationOverlay.UpdateAnimationOverlays();
+			playerdat.ClockValue += 0x40;
+			LastGlobalPitTimer = GlobalPITTimer;
+			byte frames = EasyMoveFrameIncrement;
+			if (playerdat.SpeedEnchantment)
+			{
+				frames >>= 1;
+				EasyMoveFrameIncrement &= 1;
+			}
+			else
+			{
+				EasyMoveFrameIncrement = 0;
+			}
+			GameObjectLoop(
+				ClockIncrement: 0x40,
+				AnimationFrameDelta: frames,
+				EasyMove: true);
+		}
+	}
+
+	static void ProcessStepMoveInputs()
+	{
+		if (GlobalPITTimer - StepMoveStart < 0x18)
+		{
+			return;
+		}
+		if (StepArrowButtons != 0)
+		{
+			var dir = uimanager.StepArrowAt(StepArrowMousePosition);
+			if (dir != null)
+			{
+				PlayerSimpleMove((int)dir);
+				return;
+			}
+		}
+		if (Input.IsKeyPressed(Key.Shift) && Input.IsKeyPressed(Key.X))
+		{
+			if (GlobalPITTimer - StepKeyTime >= 30)
+			{
+				StepKeyTime = GlobalPITTimer;
+				PlayerSimpleMove(-2);
+			}
+		}
+	}
+
 	static void GameObjectLoop(byte ClockIncrement, byte AnimationFrameDelta, bool EasyMove)
 	{
 		//playerdat.play_hp = playerdat.max_hp;
@@ -637,7 +699,7 @@ public partial class main : Node3D
 
 		playerdat.ApplyPlayerSneakScore(EasyMove);
 
-		playerdat.FootSteps();
+		playerdat.FootSteps(EasyMove);
 
 		//Position player object now after all possible calcs have been completed
 		playerdat.PositionPlayerCamera();
@@ -1075,6 +1137,28 @@ public partial class main : Node3D
 			}
 		}
 
+
+		if (@event is InputEventMouseButton stepButton)
+		{
+			var bit = (stepButton.ButtonIndex == MouseButton.Left) ? 1 : (stepButton.ButtonIndex == MouseButton.Right) ? 2 : 0;
+			StepArrowMousePosition = stepButton.Position;
+			if (stepButton.Pressed)
+			{
+				StepArrowButtons |= bit;
+				if ((bit != 0) && (!uimanager.blockinput) && (uimanager.InGame) && (uimanager.StepArrowAt(stepButton.Position) != null))
+				{
+					GetViewport().SetInputAsHandled();
+				}
+			}
+			else
+			{
+				StepArrowButtons &= ~bit;
+			}
+		}
+		else if (@event is InputEventMouseMotion stepMotion)
+		{
+			StepArrowMousePosition = stepMotion.Position;
+		}
 
 		if ((!uimanager.blockinput) && (uimanager.InGame))
 		{
