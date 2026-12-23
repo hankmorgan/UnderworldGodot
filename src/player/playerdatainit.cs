@@ -12,6 +12,7 @@ namespace Underworld
         /// <param name="datafolder"></param>
         public static void LoadPlayerDat(string datafolder)
         {
+            SpellCasting.ClearObjectSpellWait();
             if (datafolder.ToUpper() != "DATA")
             {
                 //load player dat from a save file
@@ -122,6 +123,7 @@ namespace Underworld
         /// <param name="new_charname"></param>
         public static void InitEmptyPlayer(string new_charname = "Gronk")
         {
+            SpellCasting.ClearObjectSpellWait();
             var InventoryPtr = 0x138;
             if (_RES == GAME_UW2)
             {

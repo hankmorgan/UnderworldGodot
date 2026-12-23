@@ -247,15 +247,20 @@ namespace Underworld
         /// </summary>
         /// <param name="obj"></param>
         /// <param name="spell"></param>
-        public static void CastObjectSpell(uwObject obj, MagicEnchantment spell)
+        public static bool CastObjectSpell(uwObject obj, MagicEnchantment spell, bool UsedByPlayer = true)
         {
             use.SpellHasBeenCast = true;
+            if (UsedByPlayer && !SpellCasting.ObjectSpellWaitHasElapsed())
+            {
+                return false;
+            }
             var spellno = spell.SpellMinorClass;
             if (spell.SpellMajorClass != -1)
             {
                 spellno = spellno |= (spell.SpellMajorClass << 6);
             }
             SpellCasting.CastSpellFromObject(spellno, obj);
+            return true;
         } 
 
 

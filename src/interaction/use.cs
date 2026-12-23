@@ -249,7 +249,10 @@ namespace Underworld
             var spell = MagicEnchantment.GetSpellEnchantment(obj, objList);
             if (spell != null)
             {
-                MagicEnchantment.CastObjectSpell(obj, spell);
+                if (!MagicEnchantment.CastObjectSpell(obj, spell, UsedByPlayer: !WorldObject))
+                {
+                    return true;
+                }
                 if (spell.LinkedSpellObject != null)
                 {
                     MagicEnchantment.DecrementSpellQuality(

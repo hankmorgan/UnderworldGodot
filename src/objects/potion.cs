@@ -34,7 +34,16 @@ namespace Underworld
 
             if (spell != null)
             {
-                MagicEnchantment.CastObjectSpell(potion, spell);
+                if (_RES == GAME_UW2)
+                {
+                    SpellCasting.ClearObjectSpellWait();
+                    MagicEnchantment.CastObjectSpell(potion, spell);
+                    SpellCasting.ClearObjectSpellWait();
+                }
+                else
+                {
+                    MagicEnchantment.CastObjectSpell(potion, spell);
+                }
             }
             else
             {//no spell was attached. See if a damage trap is present.

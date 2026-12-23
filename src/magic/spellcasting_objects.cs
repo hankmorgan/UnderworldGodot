@@ -96,6 +96,31 @@ namespace Underworld
             }
         }
 
+        static uint nextObjectSpellClock;
+
+        const int ObjectSpellInterval = 0x2FD;
+
+        public static bool ObjectSpellWaitHasElapsed()
+        {
+            uint now = (uint)playerdat.ClockValue;
+            if (now < nextObjectSpellClock)
+            {
+                UWsoundeffects.PlaySoundEffectAtAvatar(effectno: 0x15, pan: 0x40, velocityOffset: 0);
+                if (_RES == GAME_UW2)
+                {
+                    uimanager.AddToMessageScroll(GameStrings.GetString(1, 0x0B));
+                }
+                return false;
+            }
+            nextObjectSpellClock = now + ObjectSpellInterval;
+            return true;
+        }
+
+        public static void ClearObjectSpellWait()
+        {
+            nextObjectSpellClock = 0;
+        }
+
         /// <summary>
         /// Casts appropiate spells from objects
         /// </summary>

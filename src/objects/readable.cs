@@ -27,12 +27,19 @@ namespace Underworld
                 if ((magicenchantment != null) && (!WorldObject))
                 {
                     //uimanager.AddToMessageScroll($"Cast a spell from this object", colour: 2);
-                    MagicEnchantment.CastObjectSpell(ObjectUsed, magicenchantment);
-                    ObjectCreator.Consume(ObjectUsed, true);
+                    // Only UW2 keeps a scroll when the cooldown blocks it.
+                    if (MagicEnchantment.CastObjectSpell(ObjectUsed, magicenchantment))
+                    {
+                        ObjectCreator.Consume(ObjectUsed, true);
+                    }
                     return true;
                 }
                 else
                 {
+                    if (magicenchantment != null)
+                    {
+                        use.SpellHasBeenCast = true;
+                    }
                     return LookAt(ObjectUsed, WorldObject);
                 }
             }
@@ -64,6 +71,11 @@ namespace Underworld
                 else
                 {
                     var magicenchantment = MagicEnchantment.GetSpellEnchantment(ObjectUsed, objList);
+                    if ((magicenchantment != null) && (WorldObject))
+                    {
+                        use.SpellHasBeenCast = true;
+                        return LookAt(ObjectUsed, WorldObject);
+                    }
                     if (magicenchantment != null)
                     {
                         //uimanager.AddToMessageScroll($"Cast a spell from this object", colour: 2);

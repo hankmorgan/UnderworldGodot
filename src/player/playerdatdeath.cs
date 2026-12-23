@@ -11,6 +11,7 @@ namespace Underworld
         /// </summary>
         static void PlayerDeath()
         {
+            SpellCasting.ClearObjectSpellWait();
             // if (PlayerInDeathMode)
             // {
             //     return;

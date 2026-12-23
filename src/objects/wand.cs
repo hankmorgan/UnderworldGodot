@@ -9,9 +9,8 @@ namespace Underworld
             if (!WorldObject)
             {
                  var spell = MagicEnchantment.GetSpellEnchantment(obj, playerdat.InventoryObjects);
-                if (spell != null)
+                if (spell != null && MagicEnchantment.CastObjectSpell(obj, spell))
                 {
-                    MagicEnchantment.CastObjectSpell(obj, spell);
                     if (spell.LinkedSpellObject != null)
                     {
                         var hasRanOut = MagicEnchantment.DecrementSpellQuality(
