@@ -553,7 +553,7 @@ namespace Underworld
             else
             {
                 //remove temporary spawned npcs
-                ObjectRemover_OLD.DeleteObjectFromTile_DEPRECIATED(tileX: obj.tileX, tileY: obj.tileY, indexToDelete: obj.index);
+                ObjectRemover.RemoveObjectAndContentsFromTile(obj);
             }
         }
 

@@ -551,7 +551,15 @@ namespace Underworld
                     varE = projectile.ProjectileSourceID;
                 }
             }
-            ObjectRemover_OLD.DeleteObjectFromTile_DEPRECIATED(projectile.tileX, projectile.tileY, projectile.index, true);
+            // The static copy retains the contents when the projectile settles.
+            if (haltedObject != null)
+            {
+                ObjectRemover_OLD.DeleteObjectFromTile_DEPRECIATED(projectile.tileX, projectile.tileY, projectile.index, true);
+            }
+            else
+            {
+                ObjectRemover.RemoveObjectAndContentsFromTile(projectile);
+            }
             if (haltedObject != null)
             {//is this a bit hairy under the circumstances?
                 haltedObject.next = tile.indexObjectList;
