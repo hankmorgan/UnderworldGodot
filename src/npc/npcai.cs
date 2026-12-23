@@ -450,12 +450,14 @@ namespace Underworld
                         }
                         else
                         {
-                            //Check for ranged attacks
-                            if ((critter.npc_animation == ANIMATION_RANGEDATTACK) || (critter.npc_animation == ANIMATION_MAGICATTACK))
+                            // UW2 shares one animation for missiles and spells.
+                            bool firing = critter.npc_animation == ANIMATION_RANGEDATTACK;
+                            bool casting = critter.npc_animation == ANIMATION_MAGICATTACK && critter.npc_spellindex != 0;
+                            if (firing || casting)
                             {
                                 if (critter.AnimationFrame == COMBAT_HITFRAME)
                                 {
-                                    if (critter.npc_spellindex == 0)
+                                    if (firing && !casting)
                                     {
                                         //launch missile using rangedwweapon data in critter.dat 
                                         var si_ammoitemid = critterObjectDat.WeaponLootTableLookup(critter.item_id);
