@@ -459,6 +459,7 @@ namespace Underworld
                 {
                     playerdat.LastDamagedNPCIndex = 0; playerdat.LastDamagedNPCType = -1;
                     CallBacks.RunCodeOnAllMobiles(ClearUnkBit_0x15_7_OnMobiles, null);
+                    npc.FreeAllPaths();
                     if (playerdat.play_drawn == 0)
                     {
                         //reselect level theme music.
@@ -559,6 +560,7 @@ namespace Underworld
                 {
                     playerdat.LastDamagedNPCIndex = 0; playerdat.LastDamagedNPCType = -1;
                     CallBacks.RunCodeOnAllMobiles(ClearUnkBit_0x15_7_OnMobiles, null);
+                    npc.FreeAllPaths();
                 }
                 else
                 {
