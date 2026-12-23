@@ -612,7 +612,7 @@ namespace Underworld
         /// <returns></returns>
         static int VulnerableDamage(ref int basedamage)
         {
-            basedamage = Math.Min(127, basedamage << 1);
+            basedamage = basedamage < 0x7F ? basedamage * 2 : 0xFF;
             return basedamage;
         }
 
