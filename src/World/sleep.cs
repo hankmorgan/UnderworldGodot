@@ -229,13 +229,14 @@ namespace Underworld
 
         private static void SleepInterupted()
         {
-            if (playerdat.play_fatigue <= 0x18)
+            byte fatigueLoss = _RES == GAME_UW2 ? (byte)0x18 : (byte)0x20;
+            if (playerdat.play_fatigue <= fatigueLoss)
             {
                 playerdat.play_fatigue = 0;
             }
             else
             {
-                playerdat.play_fatigue -= 0x18;
+                playerdat.play_fatigue -= fatigueLoss;
             }
             uimanager.AddToMessageScroll(GameStrings.GetString(1, 0x15));//your sleep is interrupted
             playerdat.ChangeHunger(-12 - Rng.r.Next(16));
