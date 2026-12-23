@@ -203,9 +203,9 @@ namespace Underworld
         }
 
         /// <summary>
-        /// Search for Create Object Traps that are on the map and if the player is within 8 tiles of them trigger them
+        /// While awake, skip traps less than eight tiles away on both axes.
         /// </summary>
-        public static void FindAndRunCreateObjectTraps()
+        public static void FindAndRunCreateObjectTraps(bool isPlayer = true)
         {
             //function that spawns critters randomly based on create object traps on the map");
             //this is called from sleeping and during playerupdates on a random chance.
@@ -233,7 +233,7 @@ namespace Underworld
                                     {
                                         toCreate.SpawnedCritter_0XD_Bit8 = 1;
 
-                                        if (!TileInfo.CheckIfOutsideRange(targetX: x, targetY: y, isPlayer: true, range: 8))
+                                        if (TileInfo.CheckIfOutsideRange(targetX: x, targetY: y, isPlayer: isPlayer, range: 8))
                                         {
                                             trap.ActivateTrap(0, foundObject, null, x, y, UWTileMap.current_tilemap.LevelObjects);
                                         }
