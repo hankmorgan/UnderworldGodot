@@ -557,17 +557,17 @@ namespace Underworld
                 {
                     if (xclock >= DreamXClocks[counter_var4])
                     {
-                        if ((si_dreamflags & (1 << counter_var4)) == (1 << counter_var4))
+                        // A set bit marks a dream already seen.
+                        if ((si_dreamflags & (1 << counter_var4)) == 0)
                         {
-                            //found a dreamstage that has not yet happened
                             FoundStageVar2 = counter_var4;
                         }
                     }
                 }
                 if (FoundStageVar2 < 0)
                 {
-                    if (playerdat.DreamPlantCounter == 0)
-                    {//should always be the case.
+                    if (Rng.r.Next(4 + (sleepfactor << 2)) == 0 && playerdat.DreamPlantCounter == 0)
+                    {
                         FoundStageVar2 = 4 + Rng.r.Next(3); //try and pic a random dream.
                         if (((1 << FoundStageVar2) & si_dreamflags) != 0)
                         {
