@@ -38,14 +38,26 @@ namespace Underworld
             UWMotionParamArray.RelatedToMotionZ_dseg_67d6_402 = 0;
 
 
+            bool settleTerrain;
+            bool settlePitch;
+            if (_RES == GAME_UW2)
+            {
+                settleTerrain = (MotionCalcArray.UnkC_terrain_base & 0x3) == 1;
+                settlePitch = MotionParams.unk_a_pitch <= 0;
+            }
+            else
+            {
+                settleTerrain = (MotionCalcArray.UnkC_terrain_base & 0x1) != 0;
+                settlePitch = MotionParams.unk_a_pitch < 0;
+            }
             if (
                 (UWMotionParamArray.ACollisionIndex_dseg_67d6_416 == -1)
                 &&
-                ((MotionCalcArray.UnkC_terrain_base & 0x3) == 1)
+                settleTerrain
                 &&
                 (MotionCalcArray.Radius8_base + MotionCalcArray.Unk10_base >= MotionCalcArray.z4_base)
                 &&
-                (MotionParams.unk_a_pitch <= 0)
+                settlePitch
                 )
             {//seg031_2CFA_DDE: 
                 ZeroiseMotionValues_seg031_2CFA_7BF(MotionParams);
