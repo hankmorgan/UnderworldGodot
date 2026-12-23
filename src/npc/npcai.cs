@@ -184,6 +184,11 @@ namespace Underworld
 
         static int BitFieldForPathing_dseg_67d6_B4 = 0xFFFF;
 
+        internal static void FreeAllPaths()
+        {
+            BitFieldForPathing_dseg_67d6_B4 = 0xFFFF;
+        }
+
         static bool dseg_67d6_226E;
 
         static int currObj_XHome;
