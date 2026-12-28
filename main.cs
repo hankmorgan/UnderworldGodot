@@ -227,11 +227,11 @@ public partial class main : Node3D
 		if (a <= 22.5f) { return CursorForward; }
 		if (a <= 67.5f)
 		{
-			if (radius > MouseTurnRadius) { return right ? CursorTurnRight : CursorTurnLeft; }
+			if (radius > MouseTurnRadius) { return right ? CursorForwardRight : CursorForwardLeft; }
 			return right ? CursorForwardRight : CursorForwardLeft;
 		}
-		if (a <= 112.5f) { return right ? CursorStrafeRight : CursorStrafeLeft; }
-		if (a <= 157.5f) { return right ? CursorTurnRight : CursorTurnLeft; }
+		if (a <= 112.5f) { return right ? CursorTurnRight : CursorTurnLeft; }
+		if (a <= 157.5f) { return right ? CursorStrafeRight : CursorStrafeLeft; }
 		return CursorBack;
 	}
 
@@ -254,29 +254,36 @@ public partial class main : Node3D
 
 		if (a <= 22.5f)
 		{
+			//Debug.Print("Forward");
 			motion.PlayerMotionWalk_77C = speed;
 			motion.MotionInputPressed = 1;
 		}
 		else if (a <= 67.5f)
 		{
+			//Debug.Print("Forward Turn");
 			motion.PlayerMotionHeading_77E = turn;
-			motion.PlayerMotionWalk_77C = (radius > MouseTurnRadius) ? (short)0 : speed;
+			motion.PlayerMotionWalk_77C = (radius <= MouseTurnRadius) ? (short)0 : speed;  //forward turn
+			//Debug.Print($"{radius} > {MouseTurnRadius} ? 0 {speed} result is {motion.PlayerMotionWalk_77C}");
 			motion.MotionInputPressed = 1;
 		}
 		else if (a <= 112.5f)
 		{
-			motion.MotionInputPressed = (short)(right ? 0xA : 9);
-		}
-		else if (a <= 157.5f)
-		{
+			//Debug.Print("Turn");
 			motion.PlayerMotionHeading_77E = turn;
 			motion.PlayerMotionWalk_77C = 0;
 			motion.MotionInputPressed = 1;
 		}
+		else if (a <= 157.5f)
+		{
+			//Debug.Print("Strafe");
+			motion.MotionInputPressed = (short)(right ? 0xA : 9);  //strafe
+		}
 		else
 		{
+			Debug.Print("Backward");
 			motion.MotionInputPressed = 8;
 		}
+		//Debug.Print($"Motion is {motion.MotionInputPressed} for {a}");
 	}
 
 	/// <summary>
