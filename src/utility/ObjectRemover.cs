@@ -59,6 +59,52 @@ namespace Underworld
             return null;
         }
 
+        public static void GarbageCollect(int range, int count)
+        {
+            var map = UWTileMap.current_tilemap;
+            var player = playerdat.playerObject;
+            if (map == null || player == null)
+            {
+                return;
+            }
+            int px = player.npc_xhome;
+            int py = player.npc_yhome;
+            int freed = 0;
+            for (int y = 0; y <= UWTileMap.TileMapSizeY; y++)
+            {
+                int dy = System.Math.Abs(py - y);
+                for (int x = 0; x <= UWTileMap.TileMapSizeX; x++)
+                {
+                    if (dy + System.Math.Abs(px - x) <= 10 - range)
+                    {
+                        continue;
+                    }
+                    var tile = map.Tiles[x, y];
+                    int link = tile.indexObjectList;
+                    int remaining = map.LevelObjects.Length;
+                    while (link > 0 && link < map.LevelObjects.Length && remaining-- > 0)
+                    {
+                        var obj = map.LevelObjects[link];
+                        link = obj.next;
+                        if (!ObjectRemover_OLD.ObjectCullingTest(obj, range))
+                        {
+                            continue;
+                        }
+                        RemoveObject_experimental(
+                            objectlist: map.LevelObjects,
+                            buffer: map.lev_ark_block.Data,
+                            ListHeadPTR: (int)(tile.Ptr + 2),
+                            objToRemove: obj,
+                            ForceCull: true);
+                        if (++freed >= count)
+                        {
+                            return;
+                        }
+                    }
+                }
+            }
+        }
+
 
         static void RemoveObjectAndChainFromLists(uwObject[]objectlist, byte[]objectdata, byte[]listheaddata, long ptrListHead, uwObject toDelete)
         {
@@ -807,31 +853,23 @@ namespace Underworld
             }
             if (CullingRange != 0)
             {
-                CullingRange += Rng.r.Next(3);
+                CullingRange += Rng.RandScale(3);
             }
             GlobalCullingRange = CullingRange;
-            if (ObjectCullingRngTest(obj) == false)
+            if (ObjectCullingRngTest(obj))
             {
-                if ((obj.is_quant == 0) && (obj.link != 0))
-                {//object is a container that needs it's contents to be tested 
-                    if (CallBacks.RunCodeOnObjectsInChain(ObjectCullingRngTest, obj, UWTileMap.current_tilemap.LevelObjects))
-                    {
-                        return false;
-                    }
-                }
-                if (Rng.r.Next(0xA) < GlobalCullingRange)
-                {
-                    return true;
-                }
-                else
+                return false;
+            }
+            if (obj.is_quant == 0 && obj.link != 0)
+            {
+                var objects = UWTileMap.current_tilemap.LevelObjects;
+                // Only the contents can protect this container, not its neighbours.
+                if (CallBacks.RunCodeOnObjectsInChain(ObjectCullingRngTest, objects[obj.link], objects))
                 {
                     return false;
                 }
             }
-            else
-            {
-                return false;
-            }
+            return Rng.RandScale(10) < GlobalCullingRange;
         }
 
 

@@ -88,8 +88,7 @@ namespace Underworld
             //find and close doors while sleeping
             scd.FindAndCloseDoors(arg0_isPlayer: false);
 
-            //TODO Cull objects.
-            Debug.Print("TODO cull objects while sleeping");
+            ObjectRemover.GarbageCollect(1, 20);
 
             var si_hourstosleep = 2 + Rng.r.Next(5);
 

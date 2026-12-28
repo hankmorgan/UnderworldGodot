@@ -14,6 +14,8 @@ namespace Underworld
         //public static Random r_unseeded = new(); //for rng calls where the seed never gets reset
         static Random DotNetRng = new();
 
+        public static int RandScale(int n) => (int)((long)r.Next(0x8000) * n / 0x8000);
+
         public Rng()
         {
             InitRng();
