@@ -951,7 +951,7 @@ namespace Underworld
             if (defenderZ + 1 <= si_attackermid)
             {
                 //seg024_24E9_29:
-                if (defenderTop - 1 >= attackerZ)
+                if (defenderTop - 1 >= si_attackermid)//uw1 COMBAT.C:116, uw2 COMBAT.C:107
                 {
                     //seg024_24E9_36
                     if (si_attackermid >= di_defendermid)
@@ -1013,7 +1013,7 @@ namespace Underworld
                 {
                     return false;
                 }
-                if ((Weapon.item_id >= 0x18) && (Weapon.item_id == 0x19))
+                if ((Weapon.item_id >= 0x18) && (Weapon.item_id < 0x19))//uw2 COMBAT.C:286
                 {
                     return false;
                 }
