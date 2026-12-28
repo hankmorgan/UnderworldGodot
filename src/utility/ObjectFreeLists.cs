@@ -27,7 +27,11 @@ namespace Underworld
                     //Take the object at the top of the list, then move PTR down.
                     if (UWTileMap.current_tilemap.StaticFreeListPtr < 0)
                     {
-                        return 0;
+                        ObjectRemover.GarbageCollect(3, 10);
+                        if (UWTileMap.current_tilemap.StaticFreeListPtr < 0)
+                        {
+                            return 0;
+                        }
                     }
                     var staticslot = UWTileMap.current_tilemap.StaticFreeListObject;
                     UWTileMap.current_tilemap.StaticFreeListPtr--;
@@ -36,7 +40,11 @@ namespace Underworld
                 case ObjectListType.MobileList:
                     if (UWTileMap.current_tilemap.MobileFreeListPtr < 0)
                     {
-                        return 0;
+                        ObjectRemover.GarbageCollect(3, 5);
+                        if (UWTileMap.current_tilemap.MobileFreeListPtr < 0)
+                        {
+                            return 0;
+                        }
                     }
                     var newslot = UWTileMap.current_tilemap.MobileFreeListObject;
                     UWTileMap.current_tilemap.MobileFreeListPtr--;
