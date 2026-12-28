@@ -5,9 +5,6 @@ namespace Underworld
 
     public partial class ConversationVM : UWClass
     {
-        /// <summary>
-        /// Finds all matches and total quantity of a matching item.
-        /// </summary>
         public static void find_barter_total()
         {
             var item_id = at(at(stack + stackptr - 4));
@@ -26,7 +23,7 @@ namespace Underworld
                 {
                     if (itemIds[si] == item_id)
                     {
-                        MatchingIndices[NoOfMatches] = itemIds[si];
+                        MatchingIndices[NoOfMatches] = itemIndices[si];
                         //match found.
                         var obj = UWTileMap.current_tilemap.LevelObjects[itemIndices[si]];
                         if (obj != null)
