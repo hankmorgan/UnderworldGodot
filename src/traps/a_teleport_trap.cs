@@ -7,7 +7,7 @@ namespace Underworld
     public class a_teleport_trap : trap
     {
 
-        public static int Activate(uwObject trapObj, uwObject[] objList)
+        public static int Activate(int character, uwObject trapObj, uwObject[] objList)
         {
             int NewHeadingHeightTeleportFlag = 0;
             if (_RES == GAME_UW2)
@@ -16,6 +16,14 @@ namespace Underworld
                 if (((trapObj.xpos & 0x2)>>1) == 1)
                 {
                     NewHeadingHeightTeleportFlag = NewHeadingHeightTeleportFlag | ((trapObj.heading + 8)<<2);
+                }
+                if (character == 1 && (trapObj.xpos & 4) != 0)
+                {
+                    if (playerdat.AutomapEnabled)
+                    {
+                        playerdat.MapScrap = playerdat.dungeon_level;
+                    }
+                    playerdat.AutomapEnabled = false;
                 }
             }
                 Teleportation.Teleport(

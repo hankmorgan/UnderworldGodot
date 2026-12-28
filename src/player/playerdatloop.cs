@@ -459,18 +459,6 @@ namespace Underworld
             }
 
 
-            if ((!AutomapEnabled) && (_RES == GAME_UW2))
-            {
-                //Do a test here to see if the player has entered a previously visible tile. If so renable automap, not sure where in the game the getting lost mechanic occurs but possibly caused by some teleportation effects.             
-                if (UWTileMap.ValidTile(playerdat.playerObject.tileX, playerdat.playerObject.tileY))
-                {
-                    if (automap.automaps[dungeon_level - 1].tiles[playerObject.tileX, playerObject.tileY].visited)
-                    {
-                        Debug.Print("Visiting a previously discovered tile. You remember where you are and automap is reenabled");
-                        AutomapEnabled = true;
-                    }
-                }
-            }
             // if (automap.CanMap(dungeon_level) && (AutomapEnabled))
             // {
             //     UpdateAutomap();//update the visited status of nearby tiles
@@ -481,6 +469,26 @@ namespace Underworld
             motion.UpdateMotionStateAndSwimming(-1);
         }
 
+
+        public static void PlayerNewSquare(int tileX, int tileY)
+        {
+            if (_RES != GAME_UW2 || AutomapEnabled || !UWTileMap.ValidTile(tileX, tileY))
+            {
+                return;
+            }
+            int level = dungeon_level - 1;
+            if (automap.automaps == null || level < 0 || level >= automap.automaps.Length)
+            {
+                return;
+            }
+            var buffer = automap.automaps[level]?.buffer;
+            int index = (tileY << 6) + tileX;
+            // Types 1 to 9 mark terrain the player has actually seen.
+            if (buffer != null && index < buffer.Length && (buffer[index] & 0xF) is >= 1 and <= 9)
+            {
+                AutomapEnabled = true;
+            }
+        }
 
         public static void PutWeaponAway()
         {

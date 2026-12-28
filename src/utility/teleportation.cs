@@ -32,6 +32,7 @@ namespace Underworld
         /// </summary>
         public static void HandleTeleportation()
         {
+            bool moving = TeleportLevel != -1 || (TeleportTileX != -1 && TeleportTileY != -1);
             if (TeleportLevel != -1)
             {
                 uimanager.WaitingForFade = true;
@@ -153,6 +154,10 @@ namespace Underworld
             {//handle a callback.
                 CodeToRunOnTeleport();
                 CodeToRunOnTeleport = null;//although this should be handled by the method itself
+            }
+            if (moving)
+            {
+                playerdat.PlayerNewSquare(playerdat.playerObject.tileX, playerdat.playerObject.tileY);
             }
             uimanager.WaitingForFade = false;
         }

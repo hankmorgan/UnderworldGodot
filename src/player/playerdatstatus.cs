@@ -534,6 +534,25 @@ namespace Underworld
                }
           }
 
+          public static int MapScrap
+          {
+               get
+               {
+                    if (_RES == GAME_UW2)
+                    {
+                         return GetAt(0xF9);
+                    }
+                    return 0;
+               }
+               set
+               {
+                    if (_RES == GAME_UW2)
+                    {
+                         SetAt(0xF9, (byte)value);
+                    }
+               }
+          }
+
           public static int ParalyseTimer
           {
                get
