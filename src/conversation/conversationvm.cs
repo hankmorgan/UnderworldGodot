@@ -641,7 +641,7 @@ namespace Underworld
 			TemporaryTalker = false;
 			for (int i = 0; i < uimanager.NoOfTradeSlots; i++)
 			{//move remaining objects in the trade area to the players tile.
-				var objindex = uimanager.GetPlayerTradeSlot(i, true);
+				var objindex = uimanager.GetPlayerTradeSlot(i, OnlySelected: false);
 				if (objindex != -1)
 				{
 					var tile = UWTileMap.current_tilemap.Tiles[playerdat.playerObject.tileX, playerdat.playerObject.tileY];
