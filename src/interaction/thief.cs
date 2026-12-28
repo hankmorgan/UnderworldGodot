@@ -44,13 +44,17 @@ namespace Underworld
                     yHeight: 15
                 );
 
-                if ((objectowner >= 0) && (illegallyusedobject.owner <= 29))
+                if ((objectowner >= 0) && ((illegallyusedobject.owner & 0x1F) <= (_RES == GAME_UW2 ? 0x1D : 0x1B)))
                 {
                     illegallyusedobject.owner = 0;
-                    //if this object is a container clear owner of it's contents
-                    if (illegallyusedobject.OneF0Class == 8)
+                }
+                if (_RES == GAME_UW2 && illegallyusedobject.OneF0Class == 8)
+                {
+                    ClearOwnership(illegallyusedobject);
+                    if (illegallyusedobject.is_quant == 0 && illegallyusedobject.link != 0)
                     {
-                        CallBacks.RunCodeOnObjectsInChain(methodToCall: ClearOwnership, obj: illegallyusedobject, objList: UWTileMap.current_tilemap.LevelObjects);
+                        var objects = UWTileMap.current_tilemap.LevelObjects;
+                        CallBacks.RunCodeOnObjectsInChain(ClearOwnership, objects[illegallyusedobject.link], objects);
                     }
                 }
             }
