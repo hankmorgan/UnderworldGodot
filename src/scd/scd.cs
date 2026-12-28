@@ -15,7 +15,6 @@ namespace Underworld
         public static void ProcessSCDArk(int mode)
         {
             Debug.Print("Starting to process SCU.ARK");
-            ArkHasBeenModified = false;
             if (scd_data == null)
             {
                 scd_data = new UWBlock[0x10];
@@ -26,16 +25,11 @@ namespace Underworld
                 BlockIdentifier = blockno;
                 Debug.Print($"Processing SCD Block {blockno}");
                 var si_xclock = playerdat.GetXClock(blockno);
-                if (scd_data[blockno] == null)
+                if (!SchedLoad(blockno, out var storedData))
                 {
-                    if (!LoadSCDBlock(blockno))
-                    {
-                        Debug.Print($"Error loading scd block {blockno}");
-                        return; //stop                     
-                    }
+                    Debug.Print($"Error loading scd block {blockno}");
+                    return;
                 }
-
-                scd_data[blockno].Data[2] = (byte)blockno;
 
                 if (blockno == 0)
                 {
@@ -52,21 +46,65 @@ namespace Underworld
                         XClockValue: si_xclock,
                         mode: mode);
                 }
+                SchedSave(blockno, storedData, error_var2 == 0 && ArkHasBeenModified);
                 if (error_var2 != 0)
                 {
                     return;
                 }
-                else
+            }
+        }
+
+        public static void ProcessSCDBlock0(int mode)
+        {
+            if (scd_data == null)
+            {
+                scd_data = new UWBlock[0x10];
+            }
+            BlockIdentifier = 0;
+            if (!SchedLoad(0, out var storedData))
+            {
+                Debug.Print("Error loading scd block 0");
+                return;
+            }
+            ProcessBlock0(
+                currentblock: scd_data[0].Data,
+                arg0_xclock: playerdat.GetXClock(0),
+                NoOfMaps: 72,
+                mode_arg4: mode);
+            // The hourly update keeps rows that ran before an error.
+            SchedSave(0, storedData, ArkHasBeenModified);
+        }
+
+        static bool SchedLoad(int blockno, out byte[] storedData)
+        {
+            storedData = scd_data[blockno]?.Data;
+            if (storedData == null)
+            {
+                if (!LoadSCDBlock(blockno))
                 {
-                    if (ArkHasBeenModified)
-                    {
-                        Debug.Print("Ark file needs to be saved with new data.");
-                    }
-                    else
-                    {
-                        scd_data[blockno]= null;//simulate discarding of data that is unsaved.
-                    }
+                    return false;
                 }
+            }
+            else
+            {
+                scd_data[blockno].Data = (byte[])storedData.Clone();
+            }
+            ArkHasBeenModified = false;
+            scd_data[blockno].Data[2] = (byte)blockno;
+            return true;
+        }
+
+        static void SchedSave(int blockno, byte[] storedData, bool save)
+        {
+            // An idle tick must preserve changes from earlier ticks.
+            if (save) return;
+            if (storedData == null)
+            {
+                scd_data[blockno] = null;
+            }
+            else
+            {
+                scd_data[blockno].Data = storedData;
             }
         }
 
@@ -183,10 +221,9 @@ namespace Underworld
                                 ArkHasBeenModified = true;
                                 si++;
                                 break;
-                            case 4: //deleted record (do not come here until record deletion is in place!)                                
+                            case 4: // The next row now occupies the deleted row’s index.
                                 ArkHasBeenModified = true;
-                                Debug.Print("Deleted Record"); 
-                                si--;                                
+                                Debug.Print("Deleted Record");
                                 break;
                             case 5:
                                 si++;
