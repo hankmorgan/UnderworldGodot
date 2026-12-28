@@ -205,7 +205,7 @@ namespace Underworld
             return false;
         }
 
-        static bool DamageOtherObjectTypes(uwObject objToDamage, int basedamage, int damagesource)
+        static bool DamageOtherObjectTypes(uwObject objToDamage, int basedamage, int damagesource, bool onMap = true)
         {
             if (objToDamage.majorclass == 6)
             {
@@ -267,7 +267,7 @@ namespace Underworld
                 IsBroken = (finalquality == 0);
             }
 
-            if ((IsBroken) && (objToDamage.IsStatic))
+            if (onMap && IsBroken && objToDamage.IsStatic)
             {
                 if (UWTileMap.ValidTile(objToDamage.tileX, objToDamage.tileY))
                 {
@@ -681,7 +681,7 @@ namespace Underworld
                     case 2:
                         break;
                     case 0:
-                        if (obj.majorclass != 0)
+                        if (obj.OneF0Class != 0)
                         {
                             return -2;
 
@@ -689,7 +689,7 @@ namespace Underworld
                         break;
                     default:
                         {
-                            if (!uwObject.CheckIfObjectInValidSlot(obj, uimanager.CurrentSlot))
+                            if (!uwObject.CheckIfObjectInValidSlot(obj, slot))
                             {
                                 return -2;
                             }
@@ -697,14 +697,21 @@ namespace Underworld
                         break;
                 }
 
-                //apply damage
-                var result = DamageObject(objToDamage: obj, basedamage: damage, damagetype: damagetype, objList: playerdat.InventoryObjects, WorldObject: false, damagesource: 0);
-                if (result)
-                {//taken damage and can be destroyed
+                // Broken equipment drops debris at the player’s feet.
+                int scaled = ScaleDamage(obj.item_id, ref damage, damagetype);
+                if (scaled > 0 && DamageOtherObjectTypes(obj, scaled, 0, onMap: false))
+                {
                     if (arg8 != 0)
                     {
-                        //Turn into debris? (could this have already happened inside DamageObject)
-                        var debris = GetObjectTypeDebris(obj, 0);
+                        int debris;
+                        if (_RES == GAME_UW2)
+                        {
+                            debris = GetObjectTypeDebris(obj, damagetype);
+                        }
+                        else
+                        {
+                            debris = 0xD5 + (Rng.r.Next(0x8000) >> 14);
+                        }
                         var tile = UWTileMap.current_tilemap.Tiles[playerdat.playerObject.tileX, playerdat.playerObject.tileY];
                         ObjectCreator.spawnObjectInTile(
                             itemid: debris,

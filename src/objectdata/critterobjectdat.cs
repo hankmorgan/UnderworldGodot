@@ -171,7 +171,7 @@ namespace Underworld
         /// <returns></returns>
         public static bool damagesWeaponOnCritMiss(int item_id)
         {
-            return ((buffer[CritterOffset(item_id) + 0xA]) & 0x1) == 1;
+            return (buffer[CritterOffset(item_id) + 0xA] & 1) == 0;
         }
 
         /// <summary>
