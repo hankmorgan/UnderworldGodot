@@ -172,7 +172,7 @@ namespace Underworld
 
             if (removefromtile)
             {
-                playerdat.PlacePlayerInTile(-1, -1, -1, -1);
+                playerdat.PlacePlayerInTile(-1, -1, playerdat.playerObject.tileX, playerdat.playerObject.tileY);
             }
 
             Loader.setAt(MotionHandler.PlayerMotionHandler.handlerdata, 0, 16, 0);//Loader.setAt(UWMotionParamArray.PlayerMotionHandler_dseg_67d6_26AA, 0, 16, 0);
