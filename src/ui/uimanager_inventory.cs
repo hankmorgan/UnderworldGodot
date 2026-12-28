@@ -709,6 +709,10 @@ namespace Underworld
             {
                 var backup = playerdat.ObjectInHand;
                 PickupObjectFromSlot(objAtSlot: target, forceFullQty: true);
+                if (playerdat.ObjectInHand == backup)
+                {
+                    return;
+                }
                 PickupToEmptySlot(backup);
                 UpdateInventoryDisplay();
             }
@@ -748,7 +752,6 @@ namespace Underworld
         /// </summary>
         /// <param name="objAtSlot"></param>
         /// <param name="DestroyInventoryObject"></param>
-        /// <returns></returns>
         public static int DoPickup(uwObject objAtSlot, bool DestroyInventoryObject = true, bool ChangeHand = true)
         {
             var newIndex = playerdat.AddInventoryObjectToWorld(
@@ -758,6 +761,10 @@ namespace Underworld
                     DestroyInventoryObject: DestroyInventoryObject,
                     ClearLink: true
                     );
+            if (newIndex == 0)
+            {
+                return 0;
+            }
             var pickObject = UWTileMap.current_tilemap.LevelObjects[newIndex];
             pickObject.next = 0;
             if (ChangeHand)

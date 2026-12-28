@@ -665,9 +665,13 @@ namespace Underworld
         /// <param name="objIndex"></param>
         /// <param name="updateUI"></param>
         /// <param name="RemoveNext"></param>
-        /// <returns></returns>
         public static int AddInventoryObjectToWorld(int objIndex, bool updateUI, bool RemoveNext, bool DestroyInventoryObject = true, bool ClearLink = true)
         {
+            // Check for enough space for the whole container before moving any items.
+            if (UWTileMap.current_tilemap.StaticFreeListPtr + 1 < CountInventoryObjectsToMove(objIndex, RemoveNext))
+            {
+                return 0;
+            }
             var oldObj = InventoryObjects[objIndex];
 
             // recursively add linked/next objects to the world first. Updating oldobj so that its link/next is pointing to the world
@@ -722,6 +726,26 @@ namespace Underworld
         }
 
 
+
+        static int CountInventoryObjectsToMove(int objIndex, bool includeNext)
+        {
+            int count = 0;
+            for (int guard = 0; objIndex != 0 && guard < 1024; guard++)
+            {
+                var obj = InventoryObjects[objIndex];
+                count++;
+                if (obj.link != 0 && obj.is_quant == 0)
+                {
+                    count += CountInventoryObjectsToMove(obj.link, true);
+                }
+                if (!includeNext)
+                {
+                    break;
+                }
+                objIndex = obj.next;
+            }
+            return count;
+        }
 
         /// <summary>
         /// Recursively adds object data to player inventory and returns the index it is at.

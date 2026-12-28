@@ -323,9 +323,7 @@ namespace Underworld
                     var obj = UWTileMap.current_tilemap.LevelObjects[x];
                     if (obj.index == itemindex)
                     {
-                        //insert to talkers object list
-                        obj.next = talker.link;
-                        talker.link = obj.index;
+                        NpcInvAdd(talker, obj);
                         uimanager.SetPlayerTradeSlot(i, -1, false);
                         return;
                     }
