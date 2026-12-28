@@ -11,8 +11,13 @@ namespace Underworld
             if (WorldObject) { return false; }
             if (_RES == GAME_UW2)
             {
-                var worldno = worlds.GetWorldNo(playerdat.dungeon_level);
-                uimanager.DrawAutoMap(playerdat.dungeon_level - 1, worldno);
+                var level = playerdat.dungeon_level;
+                if (!playerdat.AutomapEnabled && playerdat.MapScrap > 0 && playerdat.MapScrap <= uimanager.MaxLevels)
+                {
+                    level = playerdat.MapScrap;
+                }
+                var worldno = worlds.GetWorldNo(level);
+                uimanager.DrawAutoMap(level - 1, worldno);
                 //TODO: if a theme such as the combat theme is playing then that theme will be overridden by an exploration theme. 
                 
             }

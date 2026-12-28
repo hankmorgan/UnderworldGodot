@@ -179,7 +179,7 @@ namespace Underworld
                 }
             }
 
-            if (levelno == playerdat.dungeon_level-1)
+            if ((levelno == playerdat.dungeon_level-1) && (_RES != GAME_UW2 || playerdat.AutomapEnabled))
             {
                 var src = new Rect2I(
                     x: 0, 
