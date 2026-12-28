@@ -1263,6 +1263,128 @@ namespace Underworld
             }
         }
 
+        // ±1 turns, 0 steps forward, 2 forces a step and -2 backs up.
+        public static bool SimpleFizix(int turn)
+        {
+            var player = playerdat.playerObject;
+            if ((playerMotionParams.gravity_10_Z != 0) || (playerMotionParams.momentum_14 >= MotionWeightRelated_dseg_67d6_C8))
+            {
+                return false;
+            }
+            var backwards = 0;
+            var flying = 0;
+            int heading;
+            int dist;
+            switch (turn)
+            {
+                case 2:
+                    backwards = 1;
+                    dist = 0x80;
+                    heading = playerdat.PlayerCameraYaw_dseg_8294 / 256;
+                    break;
+                case 0:
+                    dist = 0x80;
+                    heading = playerdat.PlayerCameraYaw_dseg_8294 / 256;
+                    break;
+                case -2:
+                    dist = 0x40;
+                    heading = (ushort)(playerdat.PlayerCameraYaw_dseg_8294 + 0x8000) >> 8;
+                    break;
+                default:
+                    if ((playerdat.PlayerCameraYaw_dseg_8294 & 0x1FFF) != 0)
+                    {
+                        playerdat.PlayerCameraYaw_dseg_8294 = (short)((playerdat.PlayerCameraYaw_dseg_8294 & 0xE000) + ((turn > 0 ? 1 : 0) << 13));
+                    }
+                    else
+                    {
+                        playerdat.PlayerCameraYaw_dseg_8294 = (short)(playerdat.PlayerCameraYaw_dseg_8294 + (turn << 13));
+                    }
+                    player.heading = (short)((playerdat.PlayerCameraYaw_dseg_8294 >> 13) & 0x7);
+                    player.npc_heading = (short)((playerdat.PlayerCameraYaw_dseg_8294 >> 8) & 0x1F);
+                    return true;
+            }
+            if (_RES == GAME_UW2)
+            {
+                if ((playerdat.TileState & 0x4) != 0)
+                {
+                    dist /= 16;
+                }
+            }
+            if ((playerdat.MagicalMotionAbilities & 0x14) != 0)
+            {
+                flying = 1;
+            }
+            int x = playerMotionParams.x_0;
+            int y = playerMotionParams.y_2;
+            GetCoordinateInDirection(heading, dist, ref x, ref y);
+            if (!TestIfObjectFitsInTile(0x7F, 1, x / 32, y / 32, player.zpos, backwards | flying, 8))
+            {
+                return false;
+            }
+            var newHeight = UWMotionParamArray.Z_dseg_67d6_2582;
+            var newTerrain = UWMotionParamArray.dseg_67d6_2586;
+            if ((backwards == 0) && (newTerrain != 1) && (newTerrain != PreviousTileState_dseg_67d6_22B4)
+                && ((newTerrain != 0x10) || (flying == 0)))
+            {
+                return false;
+            }
+            playerMotionParams.x_0 = (short)x;
+            playerMotionParams.y_2 = (short)y;
+            var newTileX = playerMotionParams.x_0 >> 8;
+            var newTileY = playerMotionParams.y_2 >> 8;
+            if ((newTileX != player.tileX) || (newTileY != player.tileY))
+            {
+                playerdat.PlacePlayerInTile(
+                    newTileX: newTileX, newTileY: newTileY,
+                    previousTileX: player.tileX, previousTileY: player.tileY,
+                    enterZ: (_RES == GAME_UW2) ? newHeight : -1);
+                player.npc_xhome = (short)newTileX;
+                player.npc_yhome = (short)newTileY;
+                playerdat.PlayerStatusUpdate();
+            }
+            player.xpos = (short)((playerMotionParams.x_0 >> 5) & 0x7);
+            player.ypos = (short)((playerMotionParams.y_2 >> 5) & 0x7);
+            if (((backwards | flying) == 0) || ((playerMotionParams.z_4 >> 3) - 8 <= newHeight))
+            {
+                player.zpos = (short)newHeight;
+                playerMotionParams.z_4 = (short)(newHeight << 3);
+            }
+            else if ((playerMotionParams.gravity_10_Z == 0) && (flying == 0))
+            {
+                playerMotionParams.gravity_10_Z = -4;
+            }
+            ProcessPlayerTileState((short)newTerrain, 0);
+            player.AnimationFrame = (byte)((main.GlobalPITTimer & 0xFF) >> 6);
+
+            var OldCalcArray = MotionCalcArray.PtrToMotionCalc;
+            MotionCalcArray.PtrToMotionCalc = new byte[0x20];
+            MotionCalcArray.MotionArrayObjectIndexA = 1;
+            MotionCalcArray.Radius8 = (byte)commonObjDat.radius(0x7F);
+            MotionCalcArray.Height9 = (byte)commonObjDat.height(0x7F);
+            MotionCalcArray.x0 = (ushort)(x / 32);
+            MotionCalcArray.y2 = (ushort)(y / 32);
+            MotionCalcArray.z4 = (ushort)player.zpos;
+            ScanForCollisions(0, 0);
+            SortCollisions();
+            var first = MotionCalcArray.Unk16_collisionindex;
+            var count = MotionCalcArray.Unk15;
+            for (int i = first; i < first + count; i++)
+            {
+                var obj = UWTileMap.current_tilemap.LevelObjects[collisionTable[i].link];
+                if (obj.item_id == 0x1A0)
+                {
+                    trigger.RunTrigger(
+                        character: 1,
+                        ObjectUsed: null,
+                        TriggerObject: obj,
+                        triggerType: (int)triggerObjectDat.triggertypes.MOVE,
+                        objList: UWTileMap.current_tilemap.LevelObjects);
+                }
+            }
+            MotionCalcArray.PtrToMotionCalc = OldCalcArray;
+            return true;
+        }
+
         /// <summary>
         /// Runs all player motions until globals come to zero, Used by a sleep update that occurs due to drunkeness
         /// </summary>
