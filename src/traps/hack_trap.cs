@@ -326,6 +326,15 @@ namespace Underworld
                         }
                         break;
                     }
+                case 37: // Update all schedule clocks.
+                    {
+                        if (_RES == GAME_UW2)
+                        {
+                            scd.ProcessSCDArk(1);
+                            return true;
+                        }
+                        break;
+                    }
                 case 38:
                     {//transform red potions to poison
                         if (_RES == GAME_UW2)
