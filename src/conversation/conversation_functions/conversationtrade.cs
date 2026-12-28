@@ -333,12 +333,32 @@ namespace Underworld
             }
         }
 
+        public static void ReturnTradeObjectsToNPC(uwObject talker, bool OnlyUnselected)
+        {
+            for (int i = 0; i < uimanager.NoOfTradeSlots; i++)
+            {
+                var objindex = uimanager.GetNPCTradeSlot(i, false);
+                if (objindex != -1)
+                {
+                    if (!OnlyUnselected || uimanager.GetNPCTradeSlot(i, true) == -1)
+                    {
+                        var obj = UWTileMap.current_tilemap.LevelObjects[objindex];
+                        obj.next = talker.link;
+                        talker.link = obj.index;
+                        uimanager.SetNPCTradeSlot(i, -1, false);
+                    }
+                }
+            }
+        }
+
         /// <summary>
         /// Completes the trade between player and NPC and moves objects between their inventory
         /// </summary>
         /// <param name="talker"></param>
         private static void SwapTradedObjects(uwObject talker)
         {
+            ReturnTradeObjectsToNPC(talker, OnlyUnselected: true);
+
             //transfer trade item
             //player(world) to Npc
             for (int i = 0; i < uimanager.NoOfTradeSlots; i++)
@@ -361,15 +381,6 @@ namespace Underworld
                 while (uimanager.OpenedContainerIndex != -1)
                 {
                     container.Close(uimanager.OpenedContainerIndex, playerdat.InventoryObjects);
-                }
-            }
-
-            for (int i = 0; i < uimanager.NoOfTradeSlots; i++)
-            {//remove from the NPCs chain first
-                var objindex = uimanager.GetNPCTradeSlot(i);
-                if (objindex != -1)
-                {
-                    ObjectRemover_OLD.RemoveObjectFromLinkedList(talker.link, objindex, UWTileMap.current_tilemap.LevelObjects, talker.PTR + 6);
                 }
             }
 
