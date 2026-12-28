@@ -60,6 +60,37 @@ namespace Underworld
         }
 
 
+        public static uwObject RemoveObjectAndContentsFromTile(uwObject obj)
+        {
+            if (!UWTileMap.ValidTile(obj.tileX, obj.tileY))
+            {
+                return obj;
+            }
+            var tile = UWTileMap.current_tilemap.Tiles[obj.tileX, obj.tileY];
+            var inTile = false;
+            var next = tile.indexObjectList;
+            for (int guard = 0; next != 0 && guard < 1024; guard++)
+            {
+                if (next == obj.index)
+                {
+                    inTile = true;
+                    break;
+                }
+                next = UWTileMap.current_tilemap.LevelObjects[next].next;
+            }
+            if (!inTile)
+            {
+                Debug.Print($"Was unable to find {obj.index} to delete it in {obj.tileX},{obj.tileY}");
+                return obj;
+            }
+            return RemoveObject_experimental(
+                objectlist: UWTileMap.current_tilemap.LevelObjects,
+                buffer: UWTileMap.current_tilemap.lev_ark_block.Data,
+                ListHeadPTR: (int)(tile.Ptr + 2),
+                objToRemove: obj,
+                ForceCull: true);
+        }
+
         static void RemoveObjectAndChainFromLists(uwObject[]objectlist, byte[]objectdata, byte[]listheaddata, long ptrListHead, uwObject toDelete)
         {
             if (toDelete.is_quant == 0)

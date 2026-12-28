@@ -1717,15 +1717,7 @@ namespace Underworld
                 {
                     Debug.Print($"Destroying {projectile.a_name} due to failed culling test."); //In some cases throwing an object at the head of an NPC causes the object to vanish. This happens in the dos version too.
                     //seg030_2BB7_1410
-                    if (ObjectRemover_OLD.DeleteObjectFromTile_DEPRECIATED(projectile.tileX, projectile.tileY, projectile.index))
-                    {
-
-                        return null;
-                    }
-                    else
-                    {
-                        return projectile;
-                    }
+                    return ObjectRemover.RemoveObjectAndContentsFromTile(projectile);
                 }
             }
         }
