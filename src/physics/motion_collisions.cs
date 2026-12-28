@@ -1730,5 +1730,99 @@ namespace Underworld
             }
         }
 
+        public static bool NearMobPutAt(uwObject src, uwObject obj, int range, bool nocull)
+        {
+            return PutAt(
+                x: (src.npc_xhome << 3) + src.xpos,
+                y: (src.npc_yhome << 3) + src.ypos,
+                z: src.zpos,
+                obj: obj, range: range, nocull: nocull);
+        }
+
+        public static bool PutAt(int x, int y, int z, uwObject obj, int range, bool nocull)
+        {
+            if (DropAroundPlace(obj, x, y, z, range))
+            {
+                return true;
+            }
+            if (nocull || !ObjectRemover_OLD.ObjectCullingTest(obj, 10))
+            {
+                var tile = UWTileMap.current_tilemap.Tiles[x >> 3, y >> 3];
+                obj.xpos = (short)(x & 7);
+                obj.ypos = (short)(y & 7);
+                obj.tileX = x >> 3; obj.tileY = y >> 3;
+                obj.next = tile.indexObjectList;
+                tile.indexObjectList = obj.index;
+                objectInstance.RedrawFull(obj);
+                return true;
+            }
+            FreeObjectAndContents(obj);
+            return false;
+        }
+
+        public static bool DropAroundPlace(uwObject obj, int x, int y, int z, int range)
+        {
+            var span = range * 2 + 1;
+            for (int tries = 0; tries < 24; tries++)
+            {
+                var tx = x - range + (Rng.r.Next(0x8000) % span);
+                var ty = y - range + (Rng.r.Next(0x8000) % span);
+                if (UWTileMap.ValidTile(tx >> 3, ty >> 3) && TestIfObjectFitsInTile(obj.item_id, obj.index, tx, ty, z, 1, 0))
+                {
+                    var tile = UWTileMap.current_tilemap.Tiles[tx >> 3, ty >> 3];
+                    obj.xpos = (short)(tx & 7);
+                    obj.ypos = (short)(ty & 7);
+                    obj.zpos = (short)z;
+                    obj.tileX = tx >> 3; obj.tileY = ty >> 3;
+                    obj.next = 0;
+                    if (tile.indexObjectList == 0)
+                    {
+                        tile.indexObjectList = obj.index;
+                    }
+                    else
+                    {
+                        var last = UWTileMap.current_tilemap.LevelObjects[tile.indexObjectList];
+                        while (last.next != 0)
+                        {
+                            last = UWTileMap.current_tilemap.LevelObjects[last.next];
+                        }
+                        last.next = obj.index;
+                    }
+                    if (!obj.IsStatic)
+                    {
+                        obj.npc_xhome = (short)(tx >> 3);
+                        obj.npc_yhome = (short)(ty >> 3);
+                        objectInstance.RedrawFull(obj);
+                    }
+                    else
+                    {
+                        objectInstance.RedrawFull(obj);
+                        var settled = PlacedObjectCollision_seg030_2BB7_10BC(obj, tx >> 3, ty >> 3, 1);
+                        if (settled != null && settled != obj)
+                        {
+                            objectInstance.RedrawFull(settled);
+                        }
+                    }
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        static void FreeObjectAndContents(uwObject obj)
+        {
+            if (obj.is_quant == 0)
+            {
+                var next = obj.link;
+                while (next != 0)
+                {
+                    var inside = UWTileMap.current_tilemap.LevelObjects[next];
+                    next = inside.next;
+                    FreeObjectAndContents(inside);
+                }
+            }
+            ObjectFreeLists.ReleaseFreeObject(obj);
+        }
+
     }//end class
 }//end namespace
