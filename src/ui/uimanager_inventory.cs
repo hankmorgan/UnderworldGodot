@@ -860,13 +860,16 @@ namespace Underworld
                     {
                         //if <quantity selected, split objects, pickup object of that quantity.
                         var newObjIndex = ObjectCreator.SpawnObjectInHand(itemid: objAtSlot.item_id, weightmultiplier: NoOfItemsPickedUp); //spawning in hand is very handy here
-                        var newObj = UWTileMap.current_tilemap.LevelObjects[newObjIndex];
-                        for (int i = 0; i < 8; i++)
+                        if (newObjIndex != 0)
                         {
-                            newObj.DataBuffer[newObj.PTR + i] = objAtSlot.DataBuffer[objAtSlot.PTR + i];
+                            var newObj = UWTileMap.current_tilemap.LevelObjects[newObjIndex];
+                            for (int i = 0; i < 8; i++)
+                            {
+                                newObj.DataBuffer[newObj.PTR + i] = objAtSlot.DataBuffer[objAtSlot.PTR + i];
+                            }
+                            newObj.link = (short)NoOfItemsPickedUp;
+                            objAtSlot.link = (short)(objAtSlot.link - NoOfItemsPickedUp);
                         }
-                        newObj.link = (short)NoOfItemsPickedUp;
-                        objAtSlot.link = (short)(objAtSlot.link - NoOfItemsPickedUp);//reduce the other object.
                     }
                 }
             }

@@ -221,15 +221,6 @@ namespace Underworld
         public static bool PickUp(int index, uwObject[] objList, bool WorldObject = true)
         {
             var objPicked = objList[index];
-            var ObjectMass = container.GetTotalMass(objectToWeight: objPicked, objList: UWTileMap.current_tilemap.LevelObjects, IgnoreNext: true);
-            if (playerdat.WeightCapacity < ObjectMass)
-            {
-                //Object is too heavy to pick up
-                uimanager.AddToMessageScroll(GameStrings.GetString(1,GameStrings.str_that_is_too_heavy_for_you_to_pick_up_));
-                return false;
-            }
-            
-
             if (useon.CurrentItemBeingUsed != null)
             {
                 return useon.UseOn(objPicked, useon.CurrentItemBeingUsed, WorldObject);
@@ -253,10 +244,25 @@ namespace Underworld
                 else
                 {
                     //single instance object
+                    if (TooHeavyToPickUp(objPicked))
+                    {
+                        return false;
+                    }
                     DoPickup(index, objList, objPicked);
                 }
             }
             return true;
+        }
+
+        static bool TooHeavyToPickUp(uwObject obj)
+        {
+            var ObjectMass = container.GetTotalMass(objectToWeight: obj, objList: UWTileMap.current_tilemap.LevelObjects, IgnoreNext: true);
+            if (playerdat.WeightCapacity < ObjectMass)
+            {
+                uimanager.AddToMessageScroll(GameStrings.GetString(1, GameStrings.str_that_is_too_heavy_for_you_to_pick_up_));
+                return true;
+            }
+            return false;
         }
 
         /// <summary>
@@ -286,20 +292,42 @@ namespace Underworld
                 {
                     if (obj.ObjectQuantity <= result)
                     {//at least all of the stack is selected
+                        if (TooHeavyToPickUp(obj))
+                        {
+                            yield return false;
+                            yield break;
+                        }
                         DoPickup(index, objList, obj);
                     }
                     else
                     {
-                        //if <quantity selected, split objects, pickup object of that quantity.
-                        var newObjIndex = ObjectCreator.SpawnObjectInHand(obj.item_id); //spawning in hand is very handy here
+                        var newObjIndex = ObjectCreator.PrepareNewObject(obj.item_id);
+                        if (newObjIndex == 0)
+                        {
+                            yield return false;
+                            yield break;
+                        }
                         var newObj = UWTileMap.current_tilemap.LevelObjects[newObjIndex];
                         //copy the bytes
                         for (int i =0; i<8; i++)
                         {
-                            newObj.DataBuffer[newObj.PTR+i] = obj.DataBuffer[newObj.PTR+i];
+                            newObj.DataBuffer[newObj.PTR+i] = obj.DataBuffer[obj.PTR+i];
                         }
-                        newObj.link = (short)result;//set the qty of the new object. assumes any isquant flags are set in the copybuffer operations.                  
-                        obj.link = (short)(obj.link - result);//reduce the qty of the other object.
+                        newObj.link = (short)(obj.link - result);
+                        obj.link = (short)result;
+                        newObj.next = obj.next;
+                        obj.next = (short)newObjIndex;
+                        if (TooHeavyToPickUp(obj))
+                        {
+                            obj.link += newObj.link;
+                            obj.next = newObj.next;
+                            ObjectFreeLists.ReleaseFreeObject(newObj);
+                            yield return false;
+                            yield break;
+                        }
+                        newObj.tileX = obj.tileX; newObj.tileY = obj.tileY;
+                        ObjectCreator.RenderObject(newObj, UWTileMap.current_tilemap);
+                        DoPickup(index, objList, obj);
                     }
                     yield return true;
                 }
