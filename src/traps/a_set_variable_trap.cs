@@ -182,7 +182,7 @@ namespace Underworld
                         playerdat.SetQuest(128 + LeftVariable-0x180, newValue);
                         break;
                     }
-                case >=0x190 and <0x200:
+                case >=0x190 and <0x1A0:
                     {
                         //xclock
                         var xclockvar = playerdat.GetXClock(LeftVariable-0x190);
