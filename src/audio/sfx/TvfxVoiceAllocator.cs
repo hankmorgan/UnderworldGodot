@@ -38,6 +38,17 @@ public sealed class TvfxVoiceAllocator
         }
     }
 
+    public void Stop(int handle, IOplRegisterSink sink)
+    {
+        foreach (var v in _voices)
+        {
+            if (v.Phase == TvfxPhase.Idle) continue;
+            if (v.Handle != handle) continue;
+            v.Stop();
+            v.EmitRegisters(sink);
+        }
+    }
+
     /// <summary>Total active (non-Idle) voices. Used by tests and diagnostics.</summary>
     public int ActiveCount
     {

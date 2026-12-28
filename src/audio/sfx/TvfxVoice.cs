@@ -15,6 +15,8 @@ public sealed class TvfxVoice
     public TvfxPhase Phase { get; private set; } = TvfxPhase.Idle;
     public TvfxPatch? Patch { get; private set; }
 
+    public int Handle { get; private set; }
+
     private readonly ushort[] _acc       = new ushort[8];
     private readonly ushort[] _counter   = new ushort[8];
     private readonly short[]  _increment = new short[8];
@@ -140,6 +142,11 @@ public sealed class TvfxVoice
             _lifetimeTicks--;
             if (_lifetimeTicks == 0) Phase = TvfxPhase.Idle;
         }
+    }
+
+    public void Stop()
+    {
+        Phase = TvfxPhase.Idle;
     }
 
     /// <summary>
@@ -274,9 +281,10 @@ public sealed class TvfxVoice
     /// handover. No runtime assertion is raised; restart is safe.
     /// </para>
     /// </summary>
-    public void StartKeyon(TvfxPatch patch, int lifetimeTicks, byte volScale = 127)
+    public void StartKeyon(TvfxPatch patch, int lifetimeTicks, byte volScale = 127, int handle = 0)
     {
         Patch = patch;
+        Handle = handle;
         Phase = TvfxPhase.Keyon;
         _phaseTicks = 0;
         _lifetimeTicks = lifetimeTicks;

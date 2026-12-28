@@ -16,7 +16,7 @@ namespace Underworld
         //static int PreviousClockValue;
         static int secondcounter = 0;
 
-        static byte FootSteps_77A = 0xFF;
+        static int waterSoundHandle = UWsoundeffects.NoEffect;
         static uint FootStepTimerA_19DF;
         static uint FootStepTimerB_19E5;
         static uint FootstepSoundIndex_dseg_79B = 0;
@@ -936,24 +936,23 @@ namespace Underworld
             {
                 //lava
                 //seg35_74E
-                if (FootSteps_77A != 0xFF)
+                if (waterSoundHandle != UWsoundeffects.NoEffect)
                 {
                     if (FootStepTimerB_19E5 + 0x1800 <= main.GlobalPITTimer) //the globalpittimer is probably a bit slow leading to gaps in the sound.
                     {
-                        //do something in seg016_1FFD(FootStepGlobal77A)
-                        FootSteps_77A = 0xFF;
+                        UWsoundeffects.KillEffect(waterSoundHandle);
+                        waterSoundHandle = UWsoundeffects.NoEffect;
                     }
                 }
                 //seg35_784
-                if (FootSteps_77A == 0xFF)
+                if (waterSoundHandle == UWsoundeffects.NoEffect)
                 {
                     FootStepTimerB_19E5 = main.GlobalPITTimer;
                     Debug.Print("playing Watersound");
-                    UWsoundeffects.PlaySoundEffectAtAvatar(
+                    waterSoundHandle = UWsoundeffects.PlaySoundEffectAtAvatar(
                         effectno: 0,
                         pan: 0x40,
                         velocityOffset: 0);//plays the water edge sound
-                    FootSteps_77A = 0;//always appears to be zero/;//unknown value Set from LoadBasicSound or Seg016_1FFD
                 }
 
                 if (_RES == GAME_UW2)
@@ -980,10 +979,10 @@ namespace Underworld
             else
             {
                 //tilestate&1 == 0 (not in water)
-                if (FootSteps_77A != 0xFF)
+                if (waterSoundHandle != UWsoundeffects.NoEffect)
                 {
-                    //do something with seg016_1FFD // If I had to guess there probably needs to be handling to turn off the running sound effect of water?
-                    FootSteps_77A = 0xFF;
+                    UWsoundeffects.KillEffect(waterSoundHandle);
+                    waterSoundHandle = UWsoundeffects.NoEffect;
                 }
                 if ((TileState & 0x8) == 0)
                 {

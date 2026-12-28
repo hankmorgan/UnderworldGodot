@@ -38,18 +38,18 @@ namespace Underworld
         /// Source: UW1 seg014_B1B (UW1_asm.asm:64927-65021) for UW1 path,
         ///         UW2 PlaySoundEffect_1DB2 (uw2_asm.asm:82585-82751) for UW2 path.
         /// </summary>
-        public static void PlaySoundEffectAtAvatar(byte effectno, byte pan, byte velocityOffset)
+        public static int PlaySoundEffectAtAvatar(byte effectno, byte pan, byte velocityOffset)
         {
             if ((effectno == 90) || (effectno == 91))
             {
                 // TODO footstep sounds from NPCs, needs special handling
-                return;
+                return NoEffect;
             }
-            if (!playerdat.SoundEffectsEnabled) return;
+            if (!playerdat.SoundEffectsEnabled) return NoEffect;
 
             if (_RES == GAME_UW2)
             {
-                PlayUw2(effectno, pan, velocityOffset);
+                return PlayUw2(effectno, pan, velocityOffset);
             }
             else
             {
@@ -57,8 +57,38 @@ namespace Underworld
                 // the TVFX backend (authentic AdLib behaviour). Volume
                 // attenuation flows through the backend's velocityOffset
                 // hook. See src/audio/sfx/godot/SoundEffects.cs.
-                Sfx.SoundEffects.Play(effectno, pan: pan, velocityOffset: velocityOffset);
+                return Sfx.SoundEffects.Play(effectno, pan: pan, velocityOffset: velocityOffset);
             }
+        }
+
+        public const int NoEffect = Sfx.SoundEffects.NoEffect;
+
+        static int digitalEffectHandle = NoEffect;
+
+        static AudioStream digitalEffectStream;
+
+        public static void KillEffect(int handle)
+        {
+            if (handle == NoEffect) return;
+            if (_RES == GAME_UW2 && handle == digitalEffectHandle)
+            {
+                StopDigitalEffect();
+            }
+            else
+            {
+                Sfx.SoundEffects.Stop(handle);
+            }
+        }
+
+        static void StopDigitalEffect()
+        {
+            var player = main.instance?.DigitalAudioPlayer;
+            if (player != null && digitalEffectStream != null && player.Stream == digitalEffectStream)
+            {
+                player.Stop();
+            }
+            digitalEffectStream = null;
+            digitalEffectHandle = NoEffect;
         }
 
         /// <summary>
@@ -166,9 +196,9 @@ namespace Underworld
         /// DigitalAudioPlayer. Falls back to the MIDI sink on missing VOC
         /// (uw2_asm.asm:82573 analogue).
         /// </summary>
-        private static void PlayUw2(byte effectno, byte pan, byte velocityOffset)
+        private static int PlayUw2(byte effectno, byte pan, byte velocityOffset)
         {
-            if (effectno == 0xFF) return;
+            if (effectno == 0xFF) return NoEffect;
 
             // Effective vol = clamp(baseVel + signed velocityOffset, 0..0x7F).
             // Matches UW1_asm.asm:64836-64849 / uw2_asm.asm:82447-82638.
@@ -207,12 +237,16 @@ namespace Underworld
 
                     main.instance.DigitalAudioPlayer.Stream = wav;
                     main.instance.DigitalAudioPlayer.Play();
+                    digitalEffectStream = wav;
+                    digitalEffectHandle = Sfx.SoundEffects.NextHandle();
+                    return digitalEffectHandle;
                 }
+                return NoEffect;
             }
             else
             {
                 // Missing VOC — fall back to MIDI sink.
-                Sfx.SoundEffects.Play(effectno, pan: pan, velocityOffset: velocityOffset);
+                return Sfx.SoundEffects.Play(effectno, pan: pan, velocityOffset: velocityOffset);
             }
         }
 

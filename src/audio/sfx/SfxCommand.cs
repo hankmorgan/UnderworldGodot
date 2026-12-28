@@ -1,3 +1,4 @@
+#nullable enable
 namespace Underworld.Sfx;
 
 /// <summary>
@@ -8,5 +9,9 @@ namespace Underworld.Sfx;
 /// The consumer (<see cref="TvfxVoice.EmitRegisters"/>) multiplies the
 /// carrier's TVFX-computed linear volume by VolScale/127 before inverting
 /// to OPL Total Level. VolScale=127 is the identity (no extra attenuation).
+/// A null patch stops the matching effect in playback order.
 /// </summary>
-public readonly record struct SfxCommand(TvfxPatch Patch, int LifetimeTicks, byte VolScale);
+public readonly record struct SfxCommand(TvfxPatch? Patch, int LifetimeTicks, byte VolScale, int Handle)
+{
+    public static SfxCommand StopRequest(int handle) => new(null, 0, 0, handle);
+}
